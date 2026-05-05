@@ -1,0 +1,37 @@
+diff --git a/node_modules/@dcloudio/vue-cli-plugin-uni/lib/env.js b/node_modules/@dcloudio/vue-cli-plugin-uni/lib/env.js
+index 2b244e1..912e796 100644
+--- a/node_modules/@dcloudio/vue-cli-plugin-uni/lib/env.js
++++ b/node_modules/@dcloudio/vue-cli-plugin-uni/lib/env.js
+@@ -83,6 +83,11 @@ if (hasPushModule(manifestJsonObj)) {
+   process.env.UNI_PUSH_MODULE = true
+ }
+ 
++// 初始化环境变量（提前设置，plugin.init 需要使用）
++if (!process.env.UNI_CLI_CONTEXT) {
++  process.env.UNI_CLI_CONTEXT = require('@dcloudio/uni-cli-shared/lib/util').getCLIContext()
++}
++
+ // 初始化全局插件对象
+ global.uniPlugin = require('@dcloudio/uni-cli-shared/lib/plugin').init()
+ 
+diff --git a/node_modules/@dcloudio/vue-cli-plugin-uni/lib/split-chunks.js b/node_modules/@dcloudio/vue-cli-plugin-uni/lib/split-chunks.js
+index 5008af2..68ac6e4 100644
+--- a/node_modules/@dcloudio/vue-cli-plugin-uni/lib/split-chunks.js
++++ b/node_modules/@dcloudio/vue-cli-plugin-uni/lib/split-chunks.js
+@@ -174,6 +174,7 @@ module.exports = function getSplitChunks () {
+ 
+   const findSubPackages = function (chunks) {
+     return chunks.reduce((pkgs, item) => {
++      if (!item.name) return pkgs
+       const name = normalizePath(item.name)
+       const pkgRoot = normalSubPackageRoots.find(root => name.indexOf(root) === 0)
+       pkgRoot && pkgs.add(pkgRoot)
+@@ -182,7 +183,7 @@ module.exports = function getSplitChunks () {
+   }
+ 
+   const hasMainPackage = function (chunks) {
+-    return chunks.find(item => !subPackageRoots.find(root => item.name.indexOf(root) === 0))
++    return chunks.find(item => !item.name || !subPackageRoots.find(root => item.name.indexOf(root) === 0))
+   }
+ 
+   const hasMainPackageComponent = function (module, subPackageRoot) {
